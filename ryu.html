@@ -1,0 +1,574 @@
+<meta charset="utf-8">
+<title>竜のねどこ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#15122a; --panel:#241f44; --panel2:#1c1836; --line:#4a4176; --ink:#0d0a1c;
+  --text:#f4ecdc; --dim:#b3a9c9; --gold:#f7c24b; --gold-d:#a0610f; --danger:#ff4d5e;
+  --r-c:#a3abb5; --r-u:#58cf8a; --r-r:#4ea4ff; --r-e:#b77dff; --r-l:#ffc53d; --r-m:#ff7ad9;
+  --disp:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;padding-inline:16px;background:radial-gradient(ellipse 90% 60% at 50% 35%,#2b2452 0%,var(--bg) 70%) fixed,var(--bg);color:var(--text);font-family:var(--body);font-weight:700;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#app{max-width:980px;margin:0 auto;padding-block:12px 24px;display:grid;gap:10px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{font-family:var(--disp);font-size:24px;color:var(--gold);letter-spacing:.04em;text-shadow:0 3px 0 #6b3e0a,0 0 22px rgba(247,194,75,.35)}
+.floor{font-family:var(--disp);font-size:18px;letter-spacing:.1em;padding:6px 16px;border-radius:999px;background:var(--panel2);border:2px solid var(--line)}
+.tools{display:flex;gap:8px}
+.sbtn{font-size:14px;color:var(--text);background:linear-gradient(#4a3f7e,#352c62);border:0;border-radius:12px;padding:8px 12px;box-shadow:0 3px 0 #1d1740;min-width:44px;min-height:40px}
+.sbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1740}
+
+.side{display:grid;grid-template-columns:76px 1fr auto;grid-template-areas:"face info vault" "face hand vault";align-items:center;gap:6px 14px;background:linear-gradient(var(--panel),var(--panel2));border:2px solid var(--line);border-radius:20px;padding:10px 16px;box-shadow:0 6px 0 var(--ink);transition:border-color .2s,box-shadow .2s}
+.side.active{border-color:var(--gold);box-shadow:0 6px 0 var(--ink),0 0 0 4px rgba(247,194,75,.18)}
+.face{grid-area:face;width:76px;height:76px;position:relative}
+.face svg{width:100%;height:100%;display:block}
+.you-badge{width:64px;height:64px;border-radius:50%;margin:6px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#8fd3ff,#3a74d8);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 3px 0 var(--ink);font-family:var(--disp);font-size:18px;color:#fff;text-shadow:0 2px 0 #1b3d7a}
+.info{grid-area:info;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:28px}
+.pname{font-family:var(--disp);font-size:18px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:#3a3166;color:var(--text)}
+.tag.warn{background:#5a2140;color:#ffd0dc}
+.tag.know{background:#1f4a3a;color:#c9ffe4;display:inline-flex;align-items:center;gap:6px}
+.hand{grid-area:hand;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:40px}
+.handsum{font-size:14px;color:var(--dim);margin-left:4px}
+.handsum b{font-family:var(--disp);font-size:20px;color:var(--text)}
+.vault{grid-area:vault;text-align:center;padding:6px 14px;border-radius:14px;background:#15112a;border:2px solid #3a3264;min-width:84px;position:relative}
+.vault .lbl{display:block;font-size:12px;color:var(--dim);letter-spacing:.1em}
+.vault .num{font-family:var(--disp);font-size:34px;line-height:1.1;color:var(--gold);text-shadow:0 2px 0 #6b3e0a;font-variant-numeric:tabular-nums}
+.vault.bump .num{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.35)}}
+
+.chip{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 6px;border-radius:10px;background:#15112a;border:2px solid var(--rc);box-shadow:0 3px 0 var(--ink);font-family:var(--disp);font-size:16px}
+.chip i,.gem{display:inline-block;width:16px;height:16px;transform:rotate(45deg);border-radius:3px;background:linear-gradient(135deg,#fff 0%,var(--rc) 45%,color-mix(in srgb,var(--rc) 60%,#000) 100%)}
+.chip.new{animation:chipIn .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes chipIn{from{transform:translateY(-30px) scale(.4);opacity:0}}
+.chip.fall{animation:chipFall .9s ease-in forwards}
+@keyframes chipFall{to{transform:translateY(120px) rotate(40deg);opacity:0}}
+.r-c{--rc:var(--r-c)}.r-u{--rc:var(--r-u)}.r-r{--rc:var(--r-r)}.r-e{--rc:var(--r-e)}.r-l{--rc:var(--r-l)}.r-m{--rc:var(--r-m)}
+.r-m.chip,.r-m.card{border-color:transparent;background:linear-gradient(#15112a,#15112a) padding-box,linear-gradient(90deg,#ff5f6d,#ffc371,#6dff9c,#5ab8ff,#c77dff,#ff5f6d) border-box;background-size:auto,300% 100%;animation:rainbow 2s linear infinite}
+@keyframes rainbow{to{background-position:0 0,300% 0}}
+
+.stage{position:relative;height:280px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 70% 80% at 50% 100%,#3b2a4e 0%,#1d1838 60%,#141029 100%);border:2px solid var(--line);box-shadow:0 6px 0 var(--ink)}
+.stage.shake{animation:shake .6s}
+@keyframes shake{10%,50%,90%{transform:translate(-8px,3px)}30%,70%{transform:translate(8px,-3px)}}
+#dragon{position:absolute;left:50%;bottom:-6px;width:min(720px,118%);transform:translateX(-50%)}
+#dBody{transform-origin:340px 230px;animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.035) scaleX(1.01)}}
+#zzz text{font-family:var(--disp);fill:#c9bff0;opacity:0;animation:zz 3.6s linear infinite}
+#zzz text:nth-child(2){animation-delay:1.2s}#zzz text:nth-child(3){animation-delay:2.4s}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}20%{opacity:.8}100%{opacity:0;transform:translate(-26px,-60px)}}
+.awake #zzz{display:none}
+#eyeOpen{opacity:0;transition:opacity .12s}
+.awake #eyeOpen{opacity:1}.awake #eyeClosed{opacity:0}
+.redflash{position:absolute;inset:0;background:radial-gradient(circle at 20% 70%,rgba(255,60,60,.55),rgba(120,0,20,.35));opacity:0;pointer-events:none}
+.awake .redflash{animation:flash 1.1s}
+@keyframes flash{15%{opacity:1}100%{opacity:0}}
+
+.bagbox{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap}
+.count{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:rgba(13,10,28,.78);border:2px solid #3a3264;font-size:14px}
+.count b{font-family:var(--disp);font-size:22px;font-variant-numeric:tabular-nums}
+.count.bomb b{color:#ff8a95}
+.eyeico{width:22px;height:14px;border-radius:50%;background:#ffd23f;position:relative;box-shadow:0 0 8px rgba(255,80,80,.7)}
+.eyeico::after{content:"";position:absolute;left:50%;top:1px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#1a0f00}
+.meter{position:absolute;top:12px;right:12px;width:150px;padding:6px 10px;border-radius:12px;background:rgba(13,10,28,.78);border:2px solid #3a3264;font-size:12px;color:var(--dim)}
+.meter .bar{height:8px;border-radius:5px;background:#2e2750;margin-top:5px;overflow:hidden}
+.meter .fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#ffb347,#ff4d5e);transition:width .4s}
+.meter span{float:right;font-family:var(--disp);color:var(--text);font-size:14px}
+
+.reveal{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.card{width:150px;height:196px;border-radius:18px;background:#15112a;border:4px solid var(--rc);box-shadow:0 10px 0 var(--ink),0 0 40px color-mix(in srgb,var(--rc) 55%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:cardIn .35s cubic-bezier(.2,1.5,.4,1)}
+.card .gem{width:54px;height:54px;border-radius:10px;margin:12px 0 6px}
+.card .cname{font-size:15px;text-align:center;padding:0 8px;line-height:1.3}
+.card .cval{font-family:var(--disp);font-size:30px;color:var(--gold);text-shadow:0 2px 0 #6b3e0a}
+.card .stars{font-size:12px;color:var(--rc);letter-spacing:1px}
+.card.bomb{--rc:#ff4d5e;background:radial-gradient(circle,#4a0f1c,#1a0610)}
+.card.bomb .bigeye{width:90px;height:56px;border-radius:50%;background:radial-gradient(circle,#fff27a,#ffb300);position:relative;box-shadow:0 0 30px #ff3b3b}
+.card.bomb .bigeye::after{content:"";position:absolute;left:50%;top:4px;width:12px;height:48px;margin-left:-6px;border-radius:6px;background:#1a0800}
+.card.bomb .cname{font-family:var(--disp);font-size:22px;color:#ffb3bd}
+.card.out{animation:cardOut .3s forwards}
+@keyframes cardIn{from{transform:translateY(60px) scale(.3) rotate(-8deg);opacity:0}}
+@keyframes cardOut{to{transform:scale(.6);opacity:0}}
+.whose{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--dim);background:rgba(13,10,28,.8);padding:3px 12px;border-radius:999px}
+.banner{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-size:44px;color:var(--gold);text-shadow:0 4px 0 #6b3e0a,0 0 30px rgba(247,194,75,.5);pointer-events:none;animation:banner 1.4s forwards}
+@keyframes banner{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+
+.bubble{position:absolute;left:70px;top:-4px;white-space:nowrap;font-size:14px;background:#fff;color:#2a1f4d;padding:4px 10px;border-radius:12px;opacity:0;transform:translateY(6px);transition:.2s;z-index:3}
+.bubble.on{opacity:1;transform:none}
+
+.controls{display:grid;gap:8px;justify-items:center}
+.turnlbl{font-family:var(--disp);font-size:16px;letter-spacing:.08em;color:var(--dim)}
+.turnlbl.me{color:var(--gold)}
+.actions{display:flex;justify-content:center;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.btn{font-family:var(--disp);font-size:20px;color:#fff;border:0;border-radius:18px;padding:14px 24px;min-width:120px;background:linear-gradient(#7564c0,#4d3f8c);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 6px 0 #2a2150,0 10px 16px rgba(0,0,0,.35);text-shadow:0 2px 0 rgba(0,0,0,.35);position:relative;transition:transform .08s}
+.btn small{display:block;font-family:var(--body);font-size:11px;font-weight:700;opacity:.85;text-shadow:none;margin-top:2px}
+.btn.primary{font-size:28px;min-width:200px;padding:16px 36px;color:#4a2600;background:linear-gradient(#ffe07a,#f3a52c);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--gold-d),0 10px 18px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.btn.bank{background:linear-gradient(#57c98f,#2f8f63);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 6px 0 #1b5a3c,0 10px 16px rgba(0,0,0,.35)}
+.btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #2a2150}
+.btn:disabled{filter:grayscale(.85) brightness(.55);cursor:default}
+.pip{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#ff4d5e;color:#fff;font-size:14px;display:grid;place-items:center;box-shadow:0 2px 0 var(--ink)}
+
+.ov{position:fixed;inset:0;background:rgba(9,7,20,.8);display:grid;place-items:center;z-index:50;padding:16px;overflow:auto}
+.pnl{width:100%;max-width:560px;background:linear-gradient(#2a2450,#1d1838);border:2px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 8px 0 var(--ink)}
+.pnl h2{margin:0 0 14px;font-family:var(--disp);font-weight:400;font-size:26px;color:var(--gold);text-align:center;text-shadow:0 3px 0 #6b3e0a}
+.rules{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;background:#15112a;border-radius:14px;padding:10px 12px;line-height:1.55;font-size:15px}
+.rules .k{font-family:var(--disp);font-size:16px;text-align:center;padding:6px 0;border-radius:10px;background:#3a3166}
+.rules .k.g{background:#f3a52c;color:#4a2600}.rules .k.b{background:#2f8f63}.rules .k.r{background:#8a1f33}
+.center{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.score{display:flex;justify-content:center;align-items:center;gap:18px;margin:6px 0 14px}
+.score .s{text-align:center}
+.score .s b{display:block;font-family:var(--disp);font-size:52px;color:var(--gold);text-shadow:0 3px 0 #6b3e0a;font-variant-numeric:tabular-nums}
+.score .vs{font-family:var(--disp);color:var(--dim)}
+.verdict{text-align:center;font-family:var(--disp);font-size:40px;margin:0 0 6px}
+.verdict.win{color:var(--gold)}.verdict.lose{color:#9fa0c8}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:56vh;overflow:auto;margin-bottom:16px;padding:2px}
+.dcell{border:3px solid var(--rc);border-radius:12px;background:#15112a;padding:8px 4px;text-align:center;font-size:11px;line-height:1.3;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative}
+.dcell.no{--rc:#3a3264;color:#5d5488}
+.dcell .gem{width:22px;height:22px}
+.dcell .nb{position:absolute;top:-8px;right:-6px;background:#ff4d5e;color:#fff;font-size:10px;padding:1px 6px;border-radius:6px;font-family:var(--disp)}
+.dexhead{text-align:center;color:var(--dim);margin:-6px 0 12px}
+.dexhead b{font-family:var(--disp);color:var(--text);font-size:20px}
+.floorsum{display:grid;gap:8px;margin-bottom:16px}
+.floorsum .row{display:flex;justify-content:space-between;align-items:center;background:#15112a;border-radius:12px;padding:10px 14px}
+.floorsum b{font-family:var(--disp);font-size:24px;color:var(--gold)}
+.lost{position:absolute;right:-6px;top:-16px;font-family:var(--disp);font-size:18px;color:#ff8a95;animation:floatUp 1.2s forwards;pointer-events:none}
+.gain{position:absolute;right:-6px;top:-16px;font-family:var(--disp);font-size:20px;color:var(--gold);animation:floatUp 1.2s forwards;pointer-events:none}
+@keyframes floatUp{to{transform:translateY(-34px);opacity:0}}
+
+@media (max-width:640px){
+  .side{grid-template-columns:60px 1fr auto;padding:8px 12px}
+  .face{width:60px;height:60px}.you-badge{width:52px;height:52px;margin:4px;font-size:15px}
+  .vault .num{font-size:28px}
+  .stage{height:230px}
+  .meter{width:120px}
+  .btn{min-width:96px;padding:12px 16px;font-size:18px}
+  .btn.primary{min-width:140px;font-size:24px;padding:14px 24px}
+  .logo{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="logo">竜のねどこ</div>
+    <div class="floor" id="floorLbl">地下 1 / 3</div>
+    <div class="tools">
+      <button class="sbtn" id="btnHelp" aria-label="あそびかた">？</button>
+      <button class="sbtn" id="btnDex">ずかん</button>
+      <button class="sbtn" id="btnSnd">音 ON</button>
+    </div>
+  </header>
+
+  <section class="side" id="side1">
+    <div class="face">
+      <svg id="fox" viewBox="0 0 120 120" data-e="calm" aria-label="ライバルのルゥ">
+        <style>
+          #fox .e{display:none}
+          #fox[data-e="calm"] .e-calm,#fox[data-e="grin"] .e-grin,#fox[data-e="nerv"] .e-nerv,#fox[data-e="sad"] .e-sad,#fox[data-e="happy"] .e-happy,#fox[data-e="pout"] .e-pout{display:inline}
+        </style>
+        <path d="M22 50 L28 8 L54 36Z" fill="#ff8f3a"/><path d="M29 42 L32 18 L47 36Z" fill="#ffc9a8"/>
+        <path d="M98 50 L92 8 L66 36Z" fill="#ff8f3a"/><path d="M91 42 L88 18 L73 36Z" fill="#ffc9a8"/>
+        <ellipse cx="60" cy="68" rx="44" ry="40" fill="#ff9a4a"/>
+        <path d="M24 78 Q60 118 96 78 Q88 106 60 108 Q32 106 24 78Z" fill="#fff4e6"/>
+        <rect x="22" y="52" width="76" height="22" rx="11" fill="#2b2240"/>
+        <g class="e e-calm"><circle cx="44" cy="63" r="6" fill="#fff"/><circle cx="76" cy="63" r="6" fill="#fff"/><circle cx="45" cy="64" r="3" fill="#1a1230"/><circle cx="77" cy="64" r="3" fill="#1a1230"/><path d="M53 90 Q60 95 67 90" stroke="#5a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+        <g class="e e-happy"><path d="M37 65 Q44 57 51 65" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M69 65 Q76 57 83 65" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 87 Q60 100 70 87Z" fill="#5a2a1a"/><ellipse cx="32" cy="84" rx="6" ry="4" fill="#ff7a8a" opacity=".6"/><ellipse cx="88" cy="84" rx="6" ry="4" fill="#ff7a8a" opacity=".6"/></g>
+        <g class="e e-grin"><path d="M37 60 L51 66" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M83 60 L69 66" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="66" r="2.5" fill="#fff"/><circle cx="74" cy="66" r="2.5" fill="#fff"/><path d="M48 88 Q62 98 74 86" stroke="#5a2a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M70 88 L72 92 L74 87" fill="#fff"/></g>
+        <g class="e e-nerv"><circle cx="44" cy="63" r="4" fill="#fff"/><circle cx="76" cy="63" r="4" fill="#fff"/><path d="M50 92 Q54 88 58 92 Q62 96 66 92 Q70 88 72 92" stroke="#5a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M100 40 Q106 52 100 56 Q94 52 100 40Z" fill="#8fd6ff"/></g>
+        <g class="e e-sad"><path d="M38 60 Q44 66 51 62" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M82 60 Q76 66 69 62" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 94 Q60 87 68 94" stroke="#5a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 74 Q37 84 40 88 Q44 84 40 74Z" fill="#8fd6ff"/></g>
+        <g class="e e-pout"><path d="M38 64 L51 64" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M69 64 L82 64" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M54 92 L66 92" stroke="#5a2a1a" stroke-width="3" stroke-linecap="round"/></g>
+        <ellipse cx="60" cy="80" rx="6" ry="4.5" fill="#2b1a24"/>
+      </svg>
+      <div class="bubble" id="bubble"></div>
+    </div>
+    <div class="info"><span class="pname">ルゥ</span><span id="rTags"></span></div>
+    <div class="hand" id="hand1"></div>
+    <div class="vault" id="vault1"><span class="lbl">金庫</span><span class="num" id="bank1">0</span></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <svg id="dragon" viewBox="0 0 640 290" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#f7c24b" stop-opacity=".5"/><stop offset="1" stop-color="#f7c24b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="scale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d4c98"/><stop offset="1" stop-color="#2c2352"/></linearGradient>
+      </defs>
+      <ellipse cx="330" cy="300" rx="340" ry="110" fill="url(#glow)"/>
+      <g id="dBody">
+        <path d="M480 212 C570 214 630 170 606 124 C590 94 548 104 556 132 C562 152 536 176 492 182Z" fill="url(#scale)"/>
+        <path d="M188 150 L206 112 L226 142 L246 100 L266 136 L288 94 L308 130 L330 90 L350 128 L372 94 L392 132 L414 102 L432 140 L450 116 L466 156Z" fill="#43376f"/>
+        <ellipse cx="340" cy="206" rx="190" ry="76" fill="url(#scale)"/>
+        <ellipse cx="344" cy="246" rx="150" ry="28" fill="#6b5aa6" opacity=".45"/>
+        <path d="M296 170 C326 104 424 92 458 146 C426 140 404 154 384 166 C362 152 330 156 296 170Z" fill="#4b3d80"/>
+        <path d="M330 162 L352 124 M380 158 L400 118" stroke="#3a2f66" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g id="dHead">
+        <path d="M204 186 C172 168 150 170 118 184 L128 236 C160 236 190 230 218 224Z" fill="url(#scale)"/>
+        <path d="M34 222 C34 190 78 170 126 175 C162 178 178 200 172 226 C166 248 130 254 94 252 C56 250 34 244 34 222Z" fill="#4e4088"/>
+        <path d="M118 180 L152 132 L140 184Z" fill="#e0d6ae"/><path d="M98 177 L118 138 L114 180Z" fill="#c8bd94"/>
+        <circle cx="50" cy="218" r="3.5" fill="#1c1636"/>
+        <path id="eyeClosed" d="M88 208 Q103 217 120 208" stroke="#1c1636" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <g id="eyeOpen"><ellipse cx="104" cy="206" rx="17" ry="11" fill="#ffd23f"/><ellipse cx="104" cy="206" rx="3.5" ry="10" fill="#1a0f00"/></g>
+      </g>
+      <g id="zzz"><text x="40" y="170" font-size="20">z</text><text x="40" y="170" font-size="26">z</text><text x="40" y="170" font-size="18">z</text></g>
+      <g>
+        <ellipse cx="250" cy="282" rx="60" ry="14" fill="#c98a1e"/><ellipse cx="420" cy="284" rx="70" ry="14" fill="#c98a1e"/>
+        <circle cx="228" cy="274" r="9" fill="#ffd35c"/><circle cx="246" cy="270" r="8" fill="#f0b43a"/><circle cx="268" cy="276" r="9" fill="#ffd35c"/>
+        <circle cx="396" cy="276" r="9" fill="#ffd35c"/><circle cx="418" cy="270" r="10" fill="#f0b43a"/><circle cx="442" cy="276" r="9" fill="#ffd35c"/>
+        <rect x="330" y="258" width="22" height="22" rx="3" transform="rotate(45 341 269)" fill="#58cf8a"/><rect x="470" y="266" width="16" height="16" rx="3" transform="rotate(45 478 274)" fill="#4ea4ff"/>
+        <rect x="188" y="266" width="16" height="16" rx="3" transform="rotate(45 196 274)" fill="#b77dff"/>
+      </g>
+    </svg>
+    <div class="redflash"></div>
+    <div class="bagbox">
+      <div class="count"><span class="gem" style="--rc:var(--r-l);width:14px;height:14px"></span>たから <b id="cT">0</b></div>
+      <div class="count bomb"><span class="eyeico"></span>めざめ <b id="cB">0</b></div>
+    </div>
+    <div class="meter">きけん <span id="dangerPct">0%</span><div class="bar"><div class="fill" id="dangerFill"></div></div></div>
+    <div class="reveal" id="reveal"></div>
+  </section>
+
+  <section class="side" id="side0">
+    <div class="face"><div class="you-badge">あなた</div></div>
+    <div class="info"><span class="pname">あなた</span><span id="yTags"></span></div>
+    <div class="hand" id="hand0"></div>
+    <div class="vault" id="vault0"><span class="lbl">金庫</span><span class="num" id="bank0">0</span></div>
+  </section>
+
+  <div class="controls">
+    <div class="turnlbl" id="turnLbl">あなたの番</div>
+    <div class="actions">
+      <button class="btn" id="btnPeek">のぞく<small>番をつかう</small><span class="pip" id="peekPip">1</span></button>
+      <button class="btn primary" id="btnDraw">ひく</button>
+      <button class="btn bank" id="btnBank">しまう<small>手持ち→金庫</small></button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ovHelp" hidden>
+  <div class="pnl">
+    <h2>あそびかた</h2>
+    <ul class="rules">
+      <li><span class="k g">ひく</span><span>ねむる竜の宝の山から1枚とる。宝は「手持ち」に入る。</span></li>
+      <li><span class="k r">めざめ</span><span>竜が目をさますと、手持ちをぜんぶ落とす。竜はまた眠り、めざめは山に戻る。宝が減るほど危なくなる。</span></li>
+      <li><span class="k b">しまう</span><span>手持ちを金庫へ。金庫の宝はもう落とさない。</span></li>
+      <li><span class="k">のぞく</span><span>次の1枚をこっそり見る。1階に1回。番をつかう。相手には「のぞいた」ことだけ伝わる。</span></li>
+      <li><span class="k">交代</span><span>1回うごいたら相手の番。宝がなくなったら次の階。地下3階までの金庫の合計で勝負。</span></li>
+    </ul>
+    <div class="center"><button class="btn primary" id="btnHelpOk">はじめる</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovDex" hidden>
+  <div class="pnl">
+    <h2>ずかん</h2>
+    <div class="dexhead">持ち帰った宝 <b id="dexCount">0</b> / <span id="dexTotal">36</span></div>
+    <div class="dex" id="dexGrid"></div>
+    <div class="center"><button class="btn" id="btnDexClose">とじる</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovFloor" hidden>
+  <div class="pnl">
+    <h2 id="floorTitle">地下1階 クリア</h2>
+    <div class="floorsum" id="floorSum"></div>
+    <div class="center"><button class="btn primary" id="btnNext">つぎの階へ</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovResult" hidden>
+  <div class="pnl">
+    <div class="verdict" id="verdict">かち</div>
+    <div class="score"><div class="s">あなた<b id="resYou">0</b></div><div class="vs">ー</div><div class="s">ルゥ<b id="resRival">0</b></div></div>
+    <div class="stats" id="resStats"></div>
+    <div class="center"><button class="btn" id="btnResDex">ずかん</button><button class="btn primary" id="btnAgain">もういちど</button></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=Math.random;
+const store={
+  get(k,d){try{const v=localStorage.getItem('ryu_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('ryu_'+k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ---------- データ ---------- */
+const RK=['c','u','r','e','l','m'];
+const RV={c:1,u:2,r:3,e:5,l:8,m:15};
+const NAMES={
+  c:['欠けた銅貨','古いボタン','錆びた鍵','小石のお守り','羊皮紙の切れはし','木彫りの鳥'],
+  u:['銀のさじ','青いビー玉','旅人のコンパス','鈴つきリボン','苔むした指輪','琥珀のかけら'],
+  r:['月長石','星図の巻物','硝子の小瓶','翡翠の櫛','銀の懐中時計','人魚のうろこ'],
+  e:['竜のうろこ','紫水晶の冠','夜光の羽根','魔女の手鏡','双子の宝珠','雷の角'],
+  l:['黄金の王冠','太陽の聖杯','金の竪琴','不死鳥の羽根','王家の印章','竜の金貨袋'],
+  m:['虹の竜玉','星のたまご','時をとめる砂時計','世界樹の種','七色の王笏','月のしずく']
+};
+const ALL=[];RK.forEach(k=>NAMES[k].forEach((n,i)=>ALL.push({id:k+i,r:k,name:n,v:RV[k]})));
+const FLOORS=[
+  {t:8,b:2,w:[40,30,18,9,3,0]},
+  {t:8,b:3,w:[22,30,25,14,7,2]},
+  {t:8,b:4,w:[8,18,28,24,16,6]}
+];
+const BLUFF=0.3; // ルゥが顔でうそをつく確率
+
+/* ---------- 音 ---------- */
+let AC=null,sndOn=store.get('snd',true);
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type='sine',vol=.12,delay=0,slide=0){const a=ac();if(!a||!sndOn)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,vol=.3){const a=ac();if(!a||!sndOn)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(rnd()*2-1)*(1-i/x.length);const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;s.buffer=b;g.gain.value=vol;s.connect(f).connect(g).connect(a.destination);s.start()}
+const SFX={
+  draw(){tone(520,.07,'triangle',.1);tone(780,.08,'triangle',.08,.05)},
+  gem(r){const i=RK.indexOf(r);const base=[523,587,659,784,880,988][i];for(let k=0;k<=i;k++)tone(base*Math.pow(1.26,k),.18,'triangle',.09,k*.07)},
+  wake(){noise(1.1,.45);tone(110,1,'sawtooth',.18,0,-70);tone(70,1.2,'square',.08,.05,-30)},
+  bank(){tone(880,.1,'square',.06);tone(1320,.18,'square',.06,.08)},
+  peek(){tone(660,.12,'sine',.1);tone(990,.2,'sine',.07,.1)},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.1,i*.12))},
+  lose(){[392,349,311,262].forEach((f,i)=>tone(f,.3,'triangle',.08,i*.15))}
+};
+
+/* ---------- 状態 ---------- */
+let S;
+const bag=()=>S.bag;
+const top=()=>S.bag[S.bag.length-1];
+const tLeft=()=>S.bag.filter(c=>c.type==='t').length;
+const bLeft=()=>S.bag.filter(c=>c.type==='b').length;
+const sum=a=>a.reduce((s,c)=>s+c.v,0);
+const knows=pi=>S.known[pi]===S.ver&&S.bag.length>0;
+
+function pickRarity(w){let tot=w.reduce((a,b)=>a+b,0),x=rnd()*tot;for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return RK[i]}return 'c'}
+function makeBag(f){
+  const cs=[];
+  for(let i=0;i<f.t;i++){const r=pickRarity(f.w);const pool=ALL.filter(a=>a.r===r);const it=pool[Math.floor(rnd()*pool.length)];cs.push({type:'t',...it})}
+  for(let i=0;i<f.b;i++)cs.push({type:'b'});
+  for(let i=cs.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cs[i],cs[j]]=[cs[j],cs[i]]}
+  return cs;
+}
+function newMatch(){
+  S={floor:0,turn:0,bag:[],P:[{bank:[],hand:[],peek:1,fl:0},{bank:[],hand:[],peek:1,fl:0}],known:[-1,-1],refused:-1,busy:true,face:'calm',faceLock:-1,ver:0};
+  startFloor();
+}
+function startFloor(){
+  S.bag=makeBag(FLOORS[S.floor]);
+  S.P.forEach(p=>{p.peek=1;p.hand=[];p.fl=sum(p.bank)});
+  S.known=[-1,-1];S.refused=-1;S.faceLock=-1;
+  S.turn=S.floor%2;setFace('calm');
+  S.busy=true;render();
+  banner(`地下 ${S.floor+1} 階`);
+  setTimeout(startTurn,1300);
+}
+function startTurn(){
+  S.busy=S.turn===1;render();
+  if(S.turn===1)setTimeout(aiTurn,850+rnd()*600);
+}
+
+/* ---------- 行動 ---------- */
+async function act(pi,a){
+  if(S.busy&&pi===0)return;
+  S.busy=true;render();
+  if(a==='draw')await doDraw(pi);
+  else if(a==='bank')await doBank(pi);
+  else if(a==='peek')await doPeek(pi);
+  // ルゥののぞき顔は、山の一番上が変わるまでそのまま（読み合いの材料）
+  if(S.faceLock!==-1&&S.faceLock!==S.ver){S.faceLock=-1;if(a!=='draw')setFace('calm')}
+  render();
+  if(tLeft()===0){await wait(700);return floorEnd()}
+  S.turn^=1;startTurn();
+}
+async function doDraw(pi){
+  const c=S.bag.pop(),p=S.P[pi];S.ver++;
+  SFX.draw();
+  await showCard(c,pi);
+  if(c.type==='t'){
+    p.hand.push(c);render(pi,true);
+    if(pi===1)setFace(c.v>=5?'happy':'calm');else setFace(c.v>=5?'pout':'calm');
+  }else{
+    await dragonWake();
+    const handEl=$('#hand'+pi);
+    if(p.hand.length){
+      handEl.querySelectorAll('.chip').forEach((el,i)=>{el.style.animationDelay=i*40+'ms';el.classList.add('fall')});
+      floatText(pi,'-'+sum(p.hand),'lost');
+      await wait(700);p.hand=[];
+    }
+    if(pi===1){setFace('sad');say('うう……')}else setFace('grin');
+    // 竜はまた眠る：めざめは山のどこかに戻る（宝が減るほど危なくなる）
+    S.bag.splice(Math.floor(rnd()*(S.bag.length+1)),0,c);
+  }
+  render();
+}
+async function doBank(pi){
+  const p=S.P[pi];if(!p.hand.length)return;
+  if(pi===0&&knows(0))S.refused=S.ver;
+  const v=sum(p.hand),moved=p.hand;
+  p.bank.push(...moved);p.hand=[];
+  if(pi===0)addDex(moved);
+  SFX.bank();floatText(pi,'+'+v,'gain');
+  const vt=$('#vault'+pi);vt.classList.remove('bump');void vt.offsetWidth;vt.classList.add('bump');
+  if(pi===1)say('しまっとこ');
+  render();await wait(650);
+}
+async function doPeek(pi){
+  const p=S.P[pi];if(p.peek<=0)return;
+  p.peek--;S.known[pi]=S.ver;
+  SFX.peek();
+  if(pi===1){
+    const bomb=top().type==='b';
+    const honest=rnd()>BLUFF;
+    // 山の上が「めざめ」＝次にひくあなたが危ない → 本音ならニヤリ
+    const face=bomb?(honest?'grin':'nerv'):(honest?'nerv':'grin');
+    say('……');setFace(face);S.faceLock=S.ver;
+  }
+  render();await wait(700);
+}
+
+/* ---------- ルゥの思考 ---------- */
+function avgT(){const ts=S.bag.filter(c=>c.type==='t');if(!ts.length)return 0;return sum(ts)/ts.length}
+function aiDecide(){
+  const me=S.P[1],op=S.P[0];
+  const H=sum(me.hand);
+  if(knows(1)){const c=top();if(c.type==='b')return H>0?'bank':'draw';return 'draw'}
+  let p=bLeft()/S.bag.length;
+  if(S.refused===S.ver)p=Math.max(p,.8);          // あなたがのぞいたのに、ひかずにしまった
+  else if(knows(0))p=Math.min(.95,p*1.25);                 // あなたがのぞいた
+  if(me.peek>0&&!knows(1)&&p>=.18&&(H>=4||sum(op.hand)>=6)&&rnd()<.55)return 'peek';
+  if(H===0)return 'draw';
+  const diff=(sum(me.bank)+H)-(sum(op.bank)+sum(op.hand));
+  const greed=1+(diff<0?.35:-.2)+(rnd()-.5)*.3;
+  const gain=(1-p)*avgT()*greed,loss=p*H;
+  return gain>loss?'draw':'bank';
+}
+async function aiTurn(){
+  if(S.turn!==1)return;
+  await act(1,aiDecide());
+}
+
+/* ---------- 階・結果 ---------- */
+async function floorEnd(){
+  S.busy=true;
+  S.P.forEach((p,i)=>{if(p.hand.length){p.bank.push(...p.hand);if(i===0)addDex(p.hand);p.hand=[]}});
+  render();
+  const last=S.floor===FLOORS.length-1;
+  $('#floorTitle').textContent=`地下${S.floor+1}階 クリア`;
+  const g0=sum(S.P[0].bank)-S.P[0].fl,g1=sum(S.P[1].bank)-S.P[1].fl;
+  $('#floorSum').innerHTML=`<div class="row"><span>あなた　この階 +${g0}</span><b>${sum(S.P[0].bank)}</b></div><div class="row"><span>ルゥ　この階 +${g1}</span><b>${sum(S.P[1].bank)}</b></div>`;
+  $('#btnNext').textContent=last?'けっかを見る':'つぎの階へ';
+  $('#ovFloor').hidden=false;
+}
+function nextFloor(){
+  $('#ovFloor').hidden=true;
+  if(S.floor===FLOORS.length-1)return showResult();
+  S.floor++;startFloor();
+}
+function showResult(){
+  const a=sum(S.P[0].bank),b=sum(S.P[1].bank);
+  const win=a>b,draw=a===b;
+  const best=store.get('best',0),wins=store.get('wins',0)+(win?1:0),plays=store.get('plays',0)+1;
+  const nb=a>best;if(nb)store.set('best',a);store.set('wins',wins);store.set('plays',plays);
+  const v=$('#verdict');v.textContent=draw?'ひきわけ':win?'かち':'まけ';v.className='verdict '+(win?'win':'lose');
+  $('#resYou').textContent=a;$('#resRival').textContent=b;
+  $('#resStats').innerHTML=`<span class="tag">じこベスト ${Math.max(a,best)}${nb?' <b style="color:#ffd35c">NEW</b>':''}</span><span class="tag">通算 ${wins}勝 / ${plays}戦</span><span class="tag">ずかん ${dexCount()} / ${ALL.length}</span>`;
+  $('#ovResult').hidden=false;
+  win?SFX.win():SFX.lose();
+  setFace(win?'sad':'happy');
+}
+
+/* ---------- ずかん ---------- */
+let dex=store.get('dex',{});let dexNew=new Set();
+function addDex(items){items.forEach(c=>{if(c&&c.id&&!dex[c.id]){dex[c.id]=1;dexNew.add(c.id)}});store.set('dex',dex)}
+const dexCount=()=>Object.keys(dex).length;
+function openDex(){
+  $('#dexCount').textContent=dexCount();$('#dexTotal').textContent=ALL.length;
+  $('#dexGrid').innerHTML=ALL.map(a=>dex[a.id]
+    ?`<div class="dcell r-${a.r}">${dexNew.has(a.id)?'<span class="nb">NEW</span>':''}<span class="gem"></span><span>${a.name}</span><span style="color:var(--gold)">${a.v}</span></div>`
+    :`<div class="dcell no"><span class="gem" style="--rc:#3a3264"></span><span>？？？</span></div>`).join('');
+  $('#ovDex').hidden=false;
+}
+
+/* ---------- 表示 ---------- */
+function setFace(e){S&&(S.face=e);$('#fox').setAttribute('data-e',e)}
+let bubT;function say(t){const b=$('#bubble');b.textContent=t;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),1400)}
+function chip(c,isNew){return `<span class="chip r-${c.r}${isNew?' new':''}" title="${c.name}"><i></i>${c.v}</span>`}
+function render(pi,newLast){
+  $('#floorLbl').textContent=`地下 ${S.floor+1} / ${FLOORS.length}`;
+  const t=tLeft(),b=bLeft(),n=S.bag.length;
+  $('#cT').textContent=t;$('#cB').textContent=b;
+  const d=n?Math.round(b/n*100):0;$('#dangerPct').textContent=d+'%';$('#dangerFill').style.width=d+'%';
+  [0,1].forEach(i=>{
+    const p=S.P[i];
+    $('#bank'+i).textContent=sum(p.bank);
+    const hs=p.hand.map((c,k)=>chip(c,newLast&&pi===i&&k===p.hand.length-1)).join('');
+    $('#hand'+i).innerHTML=hs+(p.hand.length?`<span class="handsum">手持ち <b>${sum(p.hand)}</b></span>`:`<span class="handsum">手持ちなし</span>`);
+    $('#side'+i).classList.toggle('active',S.turn===i);
+  });
+  // タグ
+  let yt='';
+  if(knows(0)){const c=top();yt+=`<span class="tag know">つぎ：${c.type==='b'?'<b style="color:#ff8a95">めざめ</b>':chip(c)}</span>`}
+  if(S.P[0].peek>0)yt+=` <span class="tag">のぞく 残り1</span>`;
+  $('#yTags').innerHTML=yt;
+  let rt='';
+  if(knows(1))rt+=`<span class="tag warn">つぎの1枚を知っている</span>`;
+  $('#rTags').innerHTML=rt;
+  const my=S.turn===0&&!S.busy;
+  $('#turnLbl').textContent=S.turn===0?'あなたの番':'ルゥの番';
+  $('#turnLbl').classList.toggle('me',S.turn===0);
+  $('#btnDraw').disabled=!my||n===0;
+  $('#btnBank').disabled=!my||S.P[0].hand.length===0;
+  $('#btnPeek').disabled=!my||S.P[0].peek<=0||knows(0);
+  $('#peekPip').textContent=S.P[0].peek;$('#peekPip').hidden=S.P[0].peek<=0;
+}
+async function showCard(c,pi){
+  const r=$('#reveal');
+  const stars='★'.repeat(RK.indexOf(c.r)+1);
+  r.innerHTML=(c.type==='b'
+    ?`<div class="card bomb"><div class="bigeye"></div><div class="cname">めざめ</div></div>`
+    :`<div class="card r-${c.r}"><div class="gem"></div><div class="stars">${stars}</div><div class="cname">${c.name}</div><div class="cval">+${c.v}</div></div>`)
+    +`<div class="whose">${pi===0?'あなた':'ルゥ'}がひいた</div>`;
+  if(c.type==='t'){SFX.gem(c.r)}
+  await wait(c.type==='b'?500:(c.v>=8?1300:c.v>=5?1050:800));
+  if(c.type==='b')return;
+  const cd=r.querySelector('.card');if(cd)cd.classList.add('out');
+  await wait(250);r.innerHTML='';
+}
+async function dragonWake(){
+  const st=$('#stage');
+  st.classList.add('awake','shake');SFX.wake();
+  await wait(1100);
+  $('#reveal').innerHTML='';
+  st.classList.remove('shake');
+  setTimeout(()=>st.classList.remove('awake'),600);
+}
+function floatText(pi,txt,cls){const v=$('#vault'+pi);const s=document.createElement('span');s.className=cls;s.textContent=txt;v.appendChild(s);setTimeout(()=>s.remove(),1300)}
+function banner(t){const b=document.createElement('div');b.className='banner';b.textContent=t;$('#stage').appendChild(b);setTimeout(()=>b.remove(),1500)}
+
+/* ---------- ボタン ---------- */
+$('#btnDraw').onclick=()=>{ac();act(0,'draw')};
+$('#btnBank').onclick=()=>{ac();act(0,'bank')};
+$('#btnPeek').onclick=()=>{ac();act(0,'peek')};
+$('#btnHelp').onclick=()=>{$('#ovHelp').hidden=false};
+$('#btnHelpOk').onclick=()=>{ac();$('#ovHelp').hidden=true;store.set('seenHelp',1);begin()};
+$('#btnDex').onclick=openDex;$('#btnResDex').onclick=openDex;
+$('#btnDexClose').onclick=()=>{$('#ovDex').hidden=true;dexNew.clear()};
+$('#btnNext').onclick=nextFloor;
+$('#btnAgain').onclick=()=>{$('#ovResult').hidden=true;newMatch()};
+function sndLabel(){$('#btnSnd').textContent=sndOn?'音 ON':'音 OFF'}
+$('#btnSnd').onclick=()=>{sndOn=!sndOn;store.set('snd',sndOn);sndLabel();ac()};sndLabel();
+document.addEventListener('keydown',e=>{if(!started||S.busy||S.turn!==0||!$('#ovHelp').hidden)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!$('#btnDraw').disabled)act(0,'draw')}else if(e.key==='s'||e.key==='S'){if(!$('#btnBank').disabled)act(0,'bank')}});
+
+/* ---------- 起動 ---------- */
+// 最初の見た目を空っぽにしない：1階目の山を表示しておく
+let started=false;
+S={floor:0,turn:0,bag:makeBag(FLOORS[0]),P:[{bank:[],hand:[],peek:1,fl:0},{bank:[],hand:[],peek:1,fl:0}],known:[-1,-1],refused:-1,busy:true,face:'calm',faceLock:-1};
+render();
+function begin(){if(started)return;started=true;newMatch()}
+if(store.get('seenHelp',0))begin();else $('#ovHelp').hidden=false;
+})();
+</script>

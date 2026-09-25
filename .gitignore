@@ -1,0 +1,11 @@
+# logs / regenerable outputs
+*.log
+codex_log*.txt
+pokomori-trial.zip
+gattai-trial/
+# drafts (finished assets are in store/steam_upload/)
+store/shots/
+store/cand/
+# secrets (none today, guard anyway)
+.env
+*.env

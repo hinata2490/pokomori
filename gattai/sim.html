@@ -1,0 +1,12 @@
+<meta charset="utf-8"><title>sim</title><script src="core.js"></script><pre id="o">ready</pre>
+<script>
+window.runSim=function(a,b,n,seed0){let w=[0,0,0],turns=0,maxT=[0,0];for(let i=0;i<n;i++){const r=Core.playMatch((seed0||1)+i*7919,a,b);if(r.winner===-1)w[2]++;else w[r.winner]++;turns+=r.turns;maxT[0]+=r.maxT[0];maxT[1]+=r.maxT[1]}return{a,b,n,winA:w[0]/n,winB:w[1]/n,draw:w[2]/n,avgTurns:turns/n,maxTA:maxT[0]/n,maxTB:maxT[1]/n}}
+</script>
+<script>
+window.stats=function(a,b,n,seed0){let w=[0,0,0],turns=0,maxT=[],fever=0;for(let i=0;i<n;i++){const r=Core.playMatch((seed0||1)+i*7919,a,b);if(r.winner===-1)w[2]++;else w[r.winner]++;turns+=r.turns;maxT.push(Math.max(...r.maxT));if(r.turns>=Core.CONF.feverStart)fever++}
+ const hist={};maxT.forEach(t=>hist[t]=(hist[t]||0)+1);return{ab:a+'-'+b,winA:+(w[0]/n).toFixed(2),turns:+(turns/n).toFixed(1),feverFrac:+(fever/n).toFixed(2),maxT:hist}}
+</script>
+<script>
+window.solo=function(bot,n,seed0){const T=[],S=[];let mx={};for(let i=0;i<n;i++){const r=Core.playSolo((seed0||5)+i*104729,bot);T.push(r.turns);S.push(r.score);mx[r.maxT]=(mx[r.maxT]||0)+1}
+ const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);S.sort((a,b)=>a-b);return{bot,turns:avg(T),score:avg(S),p10:S[Math.floor(n*.1)],p90:S[Math.floor(n*.9)],maxT:mx}}
+</script>
